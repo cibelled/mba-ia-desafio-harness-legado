@@ -1,3 +1,4 @@
+# Usado por "npm run subir", que define um projeto (-p) e uma porta por cópia.
 services:
   db:
     image: postgres:16
@@ -6,9 +7,15 @@ services:
       POSTGRES_PASSWORD: balcao
       POSTGRES_DB: balcao
     ports:
-      - "5432:5432"
+      - "127.0.0.1:${BALCAO_DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # Por TCP: na primeira subida, o Postgres temporário do initdb só atende no socket Unix.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "balcao", "-d", "balcao"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
 
 volumes:
   pgdata:
