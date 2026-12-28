@@ -71,8 +71,28 @@ async function esperarNoAr(portas) {
   }
 }
 
+// O caminho relativo vale em cada worktree: cada uma usa o .githooks/ do seu próprio checkout.
+async function ativarHook() {
+  const git = (...args) => rodar('git', args)
+  const topo = await git('rev-parse', '--show-toplevel')
+  // Pasta dentro de outro repositório também não serve: o hook iria para a configuração dele.
+  if (topo.codigo !== 0 || fs.realpathSync.native(topo.stdout.trim()) !== raiz) {
+    console.log('AVISO: esta pasta não é a raiz de um repositório Git, então o hook de pre-commit não foi ativado.')
+    return
+  }
+  const ativo = async () => (await git('config', '--get', 'core.hooksPath')).stdout.trim() === '.githooks'
+  // A configuração é comum às worktrees: duas subidas ao mesmo tempo disputam a trava do arquivo.
+  let erro = ''
+  for (let i = 0; i < 10 && !(await ativo()); i++) {
+    if (i > 0) await espera(200)
+    erro = (await git('config', 'core.hooksPath', '.githooks')).saida
+  }
+  if (!(await ativo())) throw new Error(`não consegui ativar o hook de pre-commit (git config core.hooksPath .githooks): ${erro}`)
+}
+
 executar(async () => {
   await travarCopia()
+  await ativarHook()
   prepararPastas()
   const estado = lerEstado() ?? { portas: {}, pids: {}, assinaturas: {} }
   console.log(`Subindo o Balcão em ${raiz}`)

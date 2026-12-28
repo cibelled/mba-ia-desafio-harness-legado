@@ -1,0 +1,31 @@
+#!/bin/sh
+# Bloqueia o commit quando algum gate falha. Quem ativa é o "npm run subir" (core.hooksPath = .githooks).
+# Roda todas as regras: G1 é o tsc (tipos) e G2 é o ESLint (lint). As demais estão em docs/gates.md.
+
+bloquear() {
+  printf '\nCOMMIT BLOQUEADO: %s\n' "$1" >&2
+  exit 1
+}
+
+# Os gates leem os arquivos da pasta, não o que está em stage: as duas coisas têm que ser iguais.
+estado=$(git status --porcelain --untracked-files=all) || bloquear 'o git status falhou.'
+
+misturados=$(printf '%s\n' "$estado" | grep '^[MADRCT][MDT] ')
+if [ -n "$misturados" ]; then
+  printf '%s\n' "$misturados" >&2
+  bloquear 'estes arquivos têm mudança em stage e fora dele, e os gates verificariam a versão errada. Ponha tudo em stage ou desfaça o resto.'
+fi
+
+# Não bloqueia: pode ser trabalho em andamento. Mas é também assim que aparece o arquivo esquecido (incidente 6).
+fora=$(printf '%s\n' "$estado" | grep -E '^(\?\?| [MADT]) ')
+if [ -n "$fora" ]; then
+  printf 'AVISO: isto não vai no commit, mas está na pasta e os gates leem. Esqueceu do git add, ou é sobra para apagar?\n%s\n\n' "$fora" >&2
+fi
+
+command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1 ||
+  bloquear 'node ou npm não encontrado. Instale o Node LTS, rode "npm run subir" e tente de novo.'
+for pasta in . api web; do
+  [ -d "$pasta/node_modules" ] || bloquear "falta $pasta/node_modules. Rode \"npm run subir\" e tente de novo."
+done
+
+npm run gates || bloquear 'os gates falharam. Corrija as violações acima e tente de novo.'
