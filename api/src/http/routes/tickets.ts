@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import multer from 'multer'
 import OpenAI from 'openai'
+import { ai } from '../../config/ai'
 import { asyncHandler, HttpError } from '../errors'
 import { requireAuth } from '../middlewares/auth'
 import { TicketService } from '../../services/ticket-service'
@@ -115,8 +116,8 @@ router.post(
     const customer = await userRepository.findById(ticket.customerId)
     const customerName = customer ? customer.name : 'cliente'
 
-    if (process.env.AI_MODE === 'openai') {
-      const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+    if (ai.useOpenAI) {
+      const openai = new OpenAI({ apiKey: ai.openaiApiKey })
       const completion = await openai.chat.completions.create({
         model: 'gpt-4o-mini',
         messages: [
