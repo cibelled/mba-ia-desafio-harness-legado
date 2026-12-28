@@ -31,3 +31,9 @@ Erros reais de agentes neste repositório. Cada entrada diz o que aconteceu, o q
 - **O que aconteceu**: o agente encadeou teste e commit no mesmo comando duas vezes. Em `8a4ce41` (incidente 4) e em `59ed810`, que dizia mostrar a causa quando o ESLint não carrega a configuração, o teste mostrava que nada tinha mudado, e o commit entrou assim mesmo. A mensagem só foi corrigida de fato em `93aa672`.
 - **Mudança no harness**: regra no `AGENTS.md`: ler a saída do teste antes do commit, sem encadear os dois.
 - **Commit**: `f322afa`
+
+## 6. Relatório do Vitest solto dentro do repositório
+
+- **O que aconteceu**: ao comparar os nomes dos testes antes e depois da refatoração, o agente supôs que `--reporter=json` imprimia na saída padrão. O Vitest 5 instalado grava em `api/.vitest/json/output.json`: o script de comparação quebrou e a pasta ficou sem rastreio na árvore, onde um `git add -A` a levaria para o commit e o `kit-gates/` se recusaria a rodar. Foi vista no `git status` e apagada antes de qualquer commit.
+- **Mudança no harness**: `.vitest/` entrou no `.gitignore`.
+- **Commit**: `73a4960`
