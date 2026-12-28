@@ -2,6 +2,7 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { conferirDocs } from '../gates/regras-docs.mjs'
 import { enderecoFixo } from '../gates/regras-eslint.mjs'
 import { raiz, rodar } from './copia.mjs'
 import { PASTAS_NPM, precisaInstalar, semNodeModules } from './dependencias.mjs'
@@ -194,6 +195,16 @@ const VERIFICACOES = [
       return violacoes
     },
   })),
+  {
+    ids: ['R3'],
+    config: 'gates/regras-docs.mjs',
+    nome: 'conferência dos documentos',
+    async rodar() {
+      const { codigo: saiu, saida, stdout } = await rodar('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { timeout: LIMITE })
+      if (saiu !== 0) throw new Error(`git ls-files saiu com código ${saiu}: ${primeiroErro(saida)}`)
+      return conferirDocs(raiz, stdout.split('\0').filter(Boolean))
+    },
+  },
 ]
 
 function lerJson(stdout, saida) {
@@ -254,7 +265,7 @@ const achadas = await Promise.all(
 )
 
 // Mensagem de ferramenta ou nome de teste pode conter o ID de outra regra, e a linha tem que citar só a sua.
-const linha = ({ id, arquivo, mensagem }) => `${id} ${arquivo} - ${mensagem.replace(/\b[GR]\d+\b/g, (outro) => (outro === id ? outro : '[regra]'))}`
+const linha = ({ id, arquivo, mensagem }) => `${id} ${arquivo} - ${mensagem.replace(/\b[GR][1-9]\d*\b/g, (outro) => (outro === id ? outro : '[regra]'))}`
 const linhas = [...new Set(achadas.flat().filter((v) => regras.has(v.id)).map(linha))].sort((a, b) => {
   const ordem = (l) => TODAS.indexOf(l.slice(0, l.indexOf(' ')))
   return ordem(a) - ordem(b) || a.localeCompare(b, 'pt', { numeric: true })

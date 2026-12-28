@@ -1,0 +1,7 @@
+# Guia antigo
+
+As rotas ficam em `api/src/controllers/`. Antes de subir a API:
+
+```bash
+npm run migrate
+```
