@@ -139,7 +139,8 @@ export function anunciar(pasta) {
 
 // Uma subida ou derrubada por vez na mesma cópia. Vale até o processo sair.
 export async function travarCopia() {
-  const anuncio = anunciar(pastaCompartilhada(`trava-${projeto}`))
+  const pasta = pastaCompartilhada(`trava-${projeto}`)
+  const anuncio = anunciar(pasta)
   const limite = Date.now() + 10 * 60_000
   let avisou = false
   for (;;) {
@@ -148,7 +149,7 @@ export async function travarCopia() {
     anuncio.apagar()
     if (!avisou) console.log('Outra subida ou derrubada desta cópia está em andamento; esperando...')
     avisou = true
-    if (Date.now() > limite) throw new Error('a outra subida ou derrubada desta cópia não terminou em 10 minutos')
+    if (Date.now() > limite) throw new Error(`a outra subida ou derrubada desta cópia não terminou em 10 minutos. Se nenhuma estiver rodando, apague ${pasta}`)
     await espera(200 + Math.random() * 800)
   }
 }

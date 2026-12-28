@@ -25,7 +25,8 @@ export function fimDoLog(papel, linhas = 30) {
 }
 
 async function listar() {
-  const { codigo, saida } = await rodar('ps', ['axww', '-o', 'pid=,pgid=,stat=,command='])
+  // Um -o por campo: pelo POSIX, em "pid=,pgid=" tudo depois do primeiro "=" pode virar título da coluna.
+  const { codigo, saida } = await rodar('ps', ['axww', '-o', 'pid=', '-o', 'pgid=', '-o', 'stat=', '-o', 'command='])
   if (codigo !== 0) throw new Error(`não consegui listar os processos: ${saida}`)
   return saida.split('\n').flatMap((linha) => {
     const m = linha.match(/^\s*(\d+)\s+(\d+)\s+(\S+)\s+(.*?)\s*$/)
