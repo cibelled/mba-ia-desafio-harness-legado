@@ -42,25 +42,7 @@ A subida roda sempre em modo fake (`AI_MODE=fake`), que classifica os chamados p
 
 ## Testes
 
-**Unitários**, dentro de `api/` (não precisam de banco):
-
-```bash
-npm test
-```
-
-**Integração**, dentro de `api/`, com o Balcão no ar. Eles usam um banco separado, `balcao_test`, que precisa ser criado e migrado na mão antes da primeira vez. Troque `<banco>` pelo endereço do banco que a subida informou:
-
-```bash
-echo "CREATE DATABASE balcao_test" | DATABASE_URL=<banco> npx prisma db execute --stdin --schema prisma/schema.prisma
-DATABASE_URL=<banco>_test npx prisma migrate deploy
-DATABASE_URL_TEST=<banco>_test npm run test:integration
-```
-
-**Caixa-preta**, com o Balcão no ar, a partir da raiz. Troque `<api>` pelo endereço da API que a subida informou:
-
-```bash
-cd blackbox && npm ci && API_URL=<api> npm test
-```
+Unitários, de integração e caixa-preta: veja [docs/ambiente.md](docs/ambiente.md#testes).
 
 ## Problemas comuns
 
