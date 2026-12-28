@@ -2,12 +2,13 @@ import fs from 'fs'
 import path from 'path'
 import crypto from 'crypto'
 import type { Request } from 'express'
+import { server } from '../config/server'
 import { HttpError } from '../http/errors'
 import { CurrentUser } from '../domain/ticket'
 import { AttachmentRepository } from '../repositories/attachment-repository'
 import { TicketService } from './ticket-service'
 
-const uploadDir = process.env.UPLOAD_DIR || '/tmp/balcao/uploads'
+const { uploadDir } = server
 
 const MAX_SIZE = 5 * 1024 * 1024
 const ALLOWED_TYPES = ['image/png', 'image/jpeg', 'application/pdf', 'text/plain']
