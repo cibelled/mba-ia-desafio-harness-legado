@@ -13,45 +13,20 @@ Central de chamados. Clientes abrem chamados, uma IA faz a triagem (categoria e 
 
 ## Como subir
 
-Siga os passos na ordem. Cada parte roda em um terminal separado.
-
-**1.** Na raiz do projeto, suba o banco (Postgres 16 na porta 5432, banco `balcao`, usuário e senha `balcao`):
+Na raiz do projeto, num clone limpo ou não:
 
 ```bash
-docker compose up -d
+npm run subir
 ```
 
-**2.** Instale as dependências da API e crie o `.env`:
+O comando instala as dependências, sobe o Postgres, migra, roda a seed, inicia API, worker e front e informa os endereços, o banco e a pasta de anexos. Cada cópia do projeto (clone ou worktree) tem as suas portas, o seu banco e os seus anexos, então várias rodam ao mesmo tempo. Rode de novo para aplicar mudanças no código da API ou do worker.
 
 ```bash
-cd api && npm install && cp .env.example .env
+npm run derrubar               # encerra tudo desta cópia e mantém banco e anexos
+npm run derrubar -- --limpar   # apaga também o banco e os anexos
 ```
 
-**3.** Ainda dentro de `api/`, rode as migrations e a seed:
-
-```bash
-npx prisma migrate deploy && npm run seed
-```
-
-**4.** Ainda dentro de `api/`, suba a API (porta 4000):
-
-```bash
-npm run dev
-```
-
-**5.** Em outro terminal, a partir da raiz, suba o worker de triagem:
-
-```bash
-cd api && npm run worker
-```
-
-**6.** Em outro terminal, a partir da raiz, suba o front (porta 5173):
-
-```bash
-cd web && npm install && npm run dev
-```
-
-Abra http://localhost:5173.
+O estado, os logs e os anexos da cópia ficam em `.balcao/`, fora do Git.
 
 ## Contas da seed
 
@@ -63,7 +38,7 @@ Abra http://localhost:5173.
 
 ## IA
 
-Por padrão a API usa o modo fake (`AI_MODE=fake` no `.env`), que classifica os chamados por palavras-chave e não precisa de chave nenhuma. Para usar a OpenAI, coloque `AI_MODE=openai` e preencha `OPENAI_API_KEY`.
+A subida roda sempre em modo fake (`AI_MODE=fake`), que classifica os chamados por palavras-chave e não precisa de chave nenhuma.
 
 ## Testes
 
@@ -73,27 +48,22 @@ Por padrão a API usa o modo fake (`AI_MODE=fake` no `.env`), que classifica os 
 npm test
 ```
 
-**Integração**, dentro de `api/`. Eles usam um banco separado, `balcao_test`, que precisa ser criado e migrado na mão antes da primeira vez. Com o banco do passo 1 no ar, a partir da raiz:
+**Integração**, dentro de `api/`, com o Balcão no ar. Eles usam um banco separado, `balcao_test`, que precisa ser criado e migrado na mão antes da primeira vez. Troque `<banco>` pelo endereço do banco que a subida informou:
 
 ```bash
-docker compose exec db psql -U balcao -c "CREATE DATABASE balcao_test"
-cd api
-DATABASE_URL=postgresql://balcao:balcao@localhost:5432/balcao_test npx prisma migrate deploy
-npm run test:integration
+echo "CREATE DATABASE balcao_test" | DATABASE_URL=<banco> npx prisma db execute --stdin --schema prisma/schema.prisma
+DATABASE_URL=<banco>_test npx prisma migrate deploy
+DATABASE_URL_TEST=<banco>_test npm run test:integration
 ```
 
-**Caixa-preta**, com a API e o worker no ar (passos 4 e 5), a partir da raiz:
+**Caixa-preta**, com o Balcão no ar, a partir da raiz. Troque `<api>` pelo endereço da API que a subida informou:
 
 ```bash
-cd blackbox && npm install && npm test
+cd blackbox && npm ci && API_URL=<api> npm test
 ```
 
 ## Problemas comuns
 
-- **Porta 4000 ocupada**: tem outra API rodando. Descubra o processo com `lsof -i :4000` e mate com `kill -9 <pid>`.
-- **Porta 5173 ocupada**: o Vite não troca de porta sozinho. Mate o processo que está nela, do mesmo jeito.
-- **Porta 5432 ocupada**: provavelmente tem um Postgres instalado na máquina. Pare ele (`sudo service postgresql stop`) antes do passo 1.
-- **A seed falha com "Unique constraint failed"**: a seed já rodou nesse banco. Para começar do zero, rode `docker compose down -v` e volte ao passo 1.
-- **Chamado fica "Em triagem" para sempre**: o worker não está rodando. Veja o passo 5.
-- **Erro de CORS no navegador**: abra o front em `http://localhost:5173`, e não em `127.0.0.1`.
-- **Os anexos sumiram**: eles ficam em `/tmp/balcao/uploads`, que é apagado quando a máquina reinicia.
+- **A subida falhou**: ela mostra o fim do log de quem falhou. Os logs completos ficam em `.balcao/logs/`. Corrija e rode `npm run subir` de novo.
+- **Chamado fica "Em triagem" para sempre**: o worker caiu. Rode `npm run subir` de novo.
+- **Erro de CORS no navegador**: abra o front no endereço que a subida informou, com `localhost`, e não `127.0.0.1`.
