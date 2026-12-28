@@ -21,8 +21,7 @@ router.get(
       'Content-Disposition',
       `attachment; filename="${asciiName}"; filename*=UTF-8''${encodeURIComponent(attachment.originalName)}`,
     )
-    // Os anexos ficam em .balcao/, e o sendFile responde 404 para pasta com ponto por padrão.
-    res.sendFile(filePath, { dotfiles: 'allow' })
+    res.sendFile(filePath)
   }),
 )
 
