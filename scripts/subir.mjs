@@ -5,6 +5,7 @@ import path from 'node:path'
 import {
   compose, espera, executar, gravarAtomico, gravarEstado, lerEstado, pastas, prepararPastas, projeto, raiz, rodar, travarCopia,
 } from './copia.mjs'
+import { PASTAS_NPM, marcarInstalada, precisaInstalar } from './dependencias.mjs'
 import { escolherPortas } from './portas.mjs'
 import { PAPEIS, arquivoLog, encerrar, fimDoLog, iniciar, processosDaCopia } from './processos.mjs'
 
@@ -17,24 +18,12 @@ async function exigir(oQue, promessa) {
   return saida
 }
 
-// O hash do lockfile fica dentro do node_modules: some junto com ele e não existe se o npm ci foi interrompido.
-const marcaDoLock = (pasta) => path.join(raiz, pasta, 'node_modules', '.balcao-lock')
-const hashDoLock = (pasta) => hash(fs.readFileSync(path.join(raiz, pasta, 'package-lock.json')))
-
-function precisaInstalar(pasta) {
-  try {
-    return fs.readFileSync(marcaDoLock(pasta), 'utf8') !== hashDoLock(pasta)
-  } catch {
-    return true
-  }
-}
-
 async function instalar(pasta) {
   await exigir(
-    `npm ci em ${pasta}/`,
+    `npm ci em ${pasta === '.' ? 'raiz' : pasta}`,
     rodar('npm', ['ci', '--include=dev', '--no-audit', '--no-fund'], { cwd: path.join(raiz, pasta), log: arquivoLog('npm') }),
   )
-  fs.writeFileSync(marcaDoLock(pasta), hashDoLock(pasta))
+  marcarInstalada(pasta)
 }
 
 // Muda quando o código que o processo carregou muda. O front fica só com a config: o Vite recarrega o resto.
@@ -126,7 +115,7 @@ executar(async () => {
     api: assinatura(['api/src', 'api/prisma', 'api/package-lock.json', 'api/tsconfig.json'], envApi),
     web: assinatura(['web/vite.config.ts', 'web/package-lock.json'], envWeb),
   }
-  const instalarPastas = ['api', 'web'].filter(precisaInstalar)
+  const instalarPastas = PASTAS_NPM.filter(precisaInstalar)
   const unico = (papel) => antes[papel].length === 1
   const manterApi =
     !instalarPastas.includes('api') && unico('api') && unico('worker') && estado.assinaturas.api === assinaturas.api && (await apiNoAr(portas))
@@ -138,7 +127,7 @@ executar(async () => {
   const pids = Object.fromEntries(PAPEIS.filter((papel) => !reiniciar.includes(papel)).map((papel) => [papel, antes[papel][0]]))
   gravarEstado({ portas, pids, assinaturas })
 
-  etapa(instalarPastas.length > 0 ? `Postgres e npm ci (${instalarPastas.join(', ')})` : 'Postgres')
+  etapa(instalarPastas.length > 0 ? `Postgres e npm ci (${instalarPastas.join(', ').replace('.', 'raiz')})` : 'Postgres')
   const resultados = await Promise.allSettled([
     exigir('docker compose up', compose(['up', '-d', '--wait', '--wait-timeout', '120'], { porta: portas.db, log: arquivoLog('docker') })),
     ...instalarPastas.map(instalar),

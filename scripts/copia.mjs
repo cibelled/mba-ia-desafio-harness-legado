@@ -49,19 +49,23 @@ export function ambiente(extra = {}) {
   return { ...limpo, ...extra }
 }
 
-// Roda um comando até o fim, com a saída no log, e devolve { codigo, saida }.
-export function rodar(comando, args, { cwd = raiz, env = {}, log } = {}) {
+// Roda um comando até o fim, com a saída no log, e devolve { codigo, saida, stdout }. "saida" junta stdout e stderr.
+export function rodar(comando, args, { cwd = raiz, env = {}, log, timeout } = {}) {
   return new Promise((resolve) => {
-    const filho = spawn(comando, args, { cwd, env: ambiente(env), stdio: ['ignore', 'pipe', 'pipe'] })
+    const filho = spawn(comando, args, { cwd, env: ambiente(env), stdio: ['ignore', 'pipe', 'pipe'], timeout })
     let saida = ''
+    let stdout = ''
     const guardar = (pedaco) => {
       saida += pedaco
       if (log) fs.appendFileSync(log, pedaco)
     }
-    filho.stdout.setEncoding('utf8').on('data', guardar)
+    filho.stdout.setEncoding('utf8').on('data', (pedaco) => {
+      stdout += pedaco
+      guardar(pedaco)
+    })
     filho.stderr.setEncoding('utf8').on('data', guardar)
-    filho.on('error', (err) => resolve({ codigo: 127, saida: `${saida}${comando}: ${err.message}\n` }))
-    filho.on('close', (codigo) => resolve({ codigo: codigo ?? 1, saida }))
+    filho.on('error', (err) => resolve({ codigo: 127, saida: `${saida}${comando}: ${err.message}\n`, stdout }))
+    filho.on('close', (codigo) => resolve({ codigo: codigo ?? 1, saida, stdout }))
   })
 }
 
