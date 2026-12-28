@@ -106,7 +106,7 @@ const VERIFICACOES = [
         const relatorio = path.join(pasta, 'vitest.json')
         const { codigo: saiu, saida } = await ferramenta(
           'api/node_modules/vitest/vitest.mjs',
-          ['run', '--allowOnly=false', '--reporter=json', `--outputFile=${relatorio}`],
+          ['run', '--allowOnly=false', '--reporter=default', '--reporter=json', `--outputFile.json=${relatorio}`],
           { cwd: path.join(raiz, 'api') },
         )
         if (!fs.existsSync(relatorio)) throw new Error(`saiu com código ${saiu} sem relatório: ${primeiroErro(saida)}`)
@@ -124,11 +124,14 @@ const VERIFICACOES = [
             violacoes.push({ id: 'G3', arquivo, mensagem: `o arquivo falhou: ${umaLinha(suite.message) || 'sem mensagem'}` })
           }
         }
-        // Erro não capturado: success=false com todos os testes passando. O arquivo só aparece no texto.
-        if ((!success || saiu !== 0) && !violacoes.some((v) => !v.mensagem.includes('não rodou'))) {
-          const origens = [...new Set([...saida.matchAll(/originated in "([^"]+)" test file/g)].map((m) => relativo(path.join('api', m[1]))))]
-          const mensagem = `erro não capturado durante os testes: ${primeiroErro(saida)}`
-          for (const arquivo of origens.length > 0 ? origens : ['api/src']) violacoes.push({ id: 'G3', arquivo, mensagem })
+        // Erro não capturado: o JSON do Vitest diz success=true, e só o texto e o código de saída o mostram.
+        const naoCapturados = saida.split('⎯ Unhandled Errors ⎯')[1] ?? ''
+        if (naoCapturados || ((!success || saiu !== 0) && violacoes.length === 0)) {
+          const citados = new Set([...naoCapturados.matchAll(/originated in "([^"]+)" test file/g)].map((m) => `api/${m[1]}`))
+          const motivo = naoCapturados.split('\n').find((l) => /^\w*(?:Error|Exception)\b/.test(l)) ?? primeiroErro(saida)
+          for (const arquivo of citados.size > 0 ? citados : ['api/src']) {
+            violacoes.push({ id: 'G3', arquivo, mensagem: `erro não capturado durante os testes: ${umaLinha(motivo)}` })
+          }
         }
         const testes = arquivos.filter((a) => /^api\/src\/.*\.test\.ts$/.test(a))
         return [...violacoes, ...naoVistos(testes, new Set(testResults.map((s) => relativo(s.name))), 'G3', 'o Vitest não rodou')]
