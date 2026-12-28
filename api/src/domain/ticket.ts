@@ -8,7 +8,7 @@ export type TicketStatus = (typeof TICKET_STATUSES)[number]
 export type TicketCategory = (typeof TICKET_CATEGORIES)[number]
 export type TicketPriority = (typeof TICKET_PRIORITIES)[number]
 
-export type TriageStatus = 'pending' | 'done' | 'failed'
+type TriageStatus = 'pending' | 'done' | 'failed'
 
 export interface Ticket {
   id: string

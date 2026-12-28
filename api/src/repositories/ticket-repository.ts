@@ -22,7 +22,7 @@ export interface TriageRepository {
   update(id: string, data: TicketUpdate): Promise<Ticket>
 }
 
-export class PrismaTicketRepository implements TicketRepository, TriageRepository {
+class PrismaTicketRepository implements TicketRepository, TriageRepository {
   create(data: { title: string; description: string; customerId: string }) {
     return prisma.ticket.create({ data })
   }
