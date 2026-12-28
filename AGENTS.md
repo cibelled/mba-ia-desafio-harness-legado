@@ -5,3 +5,4 @@
 - Nunca use kill -9 em processo que você não iniciou.
 - Errou? Anote em docs/incidentes.md: o que houve e o que no harness evita repetir.
 - Afirmação sobre o comportamento de uma biblioteca só entra em comentário ou commit depois de reproduzida com a versão instalada.
+- Correção só vai para o commit depois de ler a saída do teste que a prova. Não encadeie teste e commit no mesmo comando.
