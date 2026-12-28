@@ -1,0 +1,1 @@
+export const modo = (): string => globalThis.process.env.AI_MODE ?? ''

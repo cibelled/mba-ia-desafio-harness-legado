@@ -1,0 +1,3 @@
+import atual from 'process'
+
+export const modo = (): string => atual.env.AI_MODE ?? ''

@@ -1,0 +1,6 @@
+import { expect, it } from 'vitest'
+
+it('passa, mas deixa uma promessa rejeitada', () => {
+  void Promise.reject(new Error('ninguém tratou'))
+  expect(1).toBe(1)
+})

@@ -1,0 +1,1 @@
+export const lerCabecalho = (req: import('express').Request): string | undefined => req.header('x-origem')

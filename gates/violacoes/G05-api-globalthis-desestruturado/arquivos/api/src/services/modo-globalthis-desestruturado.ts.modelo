@@ -1,0 +1,3 @@
+const { process: atual } = globalThis
+
+export const modo = (): string => atual.env.AI_MODE ?? ''

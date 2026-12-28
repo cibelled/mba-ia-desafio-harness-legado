@@ -1,0 +1,3 @@
+import { dois } from './volta-dois'
+
+export const um = (n: number): number => (n > 9 ? n : dois(n + 1))

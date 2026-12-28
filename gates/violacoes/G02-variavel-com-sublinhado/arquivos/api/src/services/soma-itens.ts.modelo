@@ -1,0 +1,4 @@
+export function somarItens(itens: number[]): number {
+  const _total = itens.length
+  return 0
+}

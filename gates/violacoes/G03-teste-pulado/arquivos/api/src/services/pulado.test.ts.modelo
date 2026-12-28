@@ -1,0 +1,9 @@
+import { expect, it } from 'vitest'
+
+it('roda', () => {
+  expect(1).toBe(1)
+})
+
+it.skip('foi pulado', () => {
+  expect(1).toBe(2)
+})

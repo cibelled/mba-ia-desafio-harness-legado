@@ -1,0 +1,3 @@
+import { um } from './volta-um'
+
+export const tres = (n: number): number => (n > 9 ? n : um(n + 1))

@@ -1,0 +1,3 @@
+# Guia de testes
+
+O script só existe em `api/`, e daqui da raiz ele não roda: `npm run test:integration`.

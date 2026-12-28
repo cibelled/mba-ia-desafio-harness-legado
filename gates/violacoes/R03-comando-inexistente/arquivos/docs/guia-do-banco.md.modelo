@@ -1,0 +1,5 @@
+# Guia do banco
+
+```bash
+npm run subir && npm run migrate
+```

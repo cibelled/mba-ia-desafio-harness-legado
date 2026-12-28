@@ -1,0 +1,1 @@
+export const exigirBanco = (): unknown => require('../repositories/prisma')

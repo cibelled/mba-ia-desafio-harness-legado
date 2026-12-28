@@ -1,0 +1,2 @@
+/** @public */
+export const multiplicar = (a: number, b: number): number => a * b

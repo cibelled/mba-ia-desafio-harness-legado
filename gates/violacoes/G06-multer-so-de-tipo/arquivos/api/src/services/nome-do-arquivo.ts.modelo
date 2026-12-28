@@ -1,0 +1,3 @@
+import type { File } from 'multer'
+
+export const nomeDoArquivo = (arquivo: File): string => arquivo.originalname

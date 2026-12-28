@@ -1,0 +1,3 @@
+import { PrismaClient } from '@prisma/client'
+
+export const contarChamados = (banco: PrismaClient): Promise<number> => banco.ticket.count()

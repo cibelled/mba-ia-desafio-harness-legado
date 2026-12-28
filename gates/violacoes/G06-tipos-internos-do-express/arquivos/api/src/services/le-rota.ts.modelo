@@ -1,0 +1,3 @@
+import type { Request } from 'express-serve-static-core'
+
+export const lerRota = (req: Request): string => req.path

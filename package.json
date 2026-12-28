@@ -1,0 +1,21 @@
+{
+  "name": "balcao",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "subir": "node scripts/subir.mjs",
+    "derrubar": "node scripts/derrubar.mjs",
+    "gates": "node scripts/gates.mjs",
+    "gates:testar": "node scripts/gates-testar.mjs"
+  },
+  "devDependencies": {
+    "dependency-cruiser": "^18.9.1",
+    "eslint": "^10.17.0",
+    "knip": "^6.59.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.78.0"
+  }
+}

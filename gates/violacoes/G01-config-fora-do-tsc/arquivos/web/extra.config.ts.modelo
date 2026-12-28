@@ -1,0 +1,1 @@
+export default { porta: process.env.PORTA_QUE_NAO_E_NUMERO as number }

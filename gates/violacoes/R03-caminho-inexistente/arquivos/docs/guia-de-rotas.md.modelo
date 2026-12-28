@@ -1,0 +1,3 @@
+# Guia de rotas
+
+Toda rota nova vai em `api/src/controllers/`.

@@ -1,0 +1,3 @@
+export type OpcoesDoResumo = { limite: number }
+
+export const resumir = (texto: string): string => texto.slice(0, 1)
