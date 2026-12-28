@@ -1,0 +1,1 @@
+export const carregarBanco = () => import('../repositories/prisma')

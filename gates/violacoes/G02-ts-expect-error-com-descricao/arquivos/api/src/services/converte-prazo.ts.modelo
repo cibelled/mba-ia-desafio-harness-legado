@@ -1,0 +1,2 @@
+// @ts-expect-error a descrição não libera a supressão
+export const prazo: number = 'amanhã'

@@ -1,0 +1,1 @@
+export const papelPadrao: import('../../api/src/domain/ticket').Role = 'customer'

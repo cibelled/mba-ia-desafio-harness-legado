@@ -1,0 +1,1 @@
+export const exigirIa = (): unknown => require('openai')

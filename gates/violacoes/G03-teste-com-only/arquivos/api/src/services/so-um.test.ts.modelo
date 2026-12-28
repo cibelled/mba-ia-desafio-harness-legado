@@ -1,0 +1,9 @@
+import { expect, it } from 'vitest'
+
+it.only('roda só este', () => {
+  expect(1).toBe(1)
+})
+
+it('fica de fora', () => {
+  expect(1).toBe(2)
+})

@@ -1,0 +1,4 @@
+/* eslint-disable */
+export function aceitarTudo(valor: any): string {
+  return String(valor)
+}

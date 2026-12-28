@@ -1,0 +1,3 @@
+import type { Pedido } from './pedido-tipo'
+
+export type Item = { pedido: Pedido }

@@ -1,0 +1,3 @@
+const ler = (fonte: { env: NodeJS.ProcessEnv }): string => fonte.env.AI_MODE ?? ''
+
+export const modo = (): string => ler(process)

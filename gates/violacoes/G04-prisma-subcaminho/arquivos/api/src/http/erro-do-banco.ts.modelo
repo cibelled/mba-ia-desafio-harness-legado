@@ -1,0 +1,3 @@
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library'
+
+export const eErroDoBanco = (erro: unknown): boolean => erro instanceof PrismaClientKnownRequestError

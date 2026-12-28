@@ -1,0 +1,6 @@
+import { expect, it } from 'vitest'
+import { resumir } from './resumo'
+
+it('resume', () => {
+  expect(resumir('abc')).toBe('a')
+})
