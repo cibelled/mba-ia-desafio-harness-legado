@@ -4,3 +4,4 @@
 - Não mova as pastas e entradas fixas listadas no enunciado.
 - Nunca use kill -9 em processo que você não iniciou.
 - Errou? Anote em docs/incidentes.md: o que houve e o que no harness evita repetir.
+- Afirmação sobre o comportamento de uma biblioteca só entra em comentário ou commit depois de reproduzida com a versão instalada.
