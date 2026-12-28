@@ -11,6 +11,8 @@ export const PASTAS_NPM = ['.', 'api', 'web']
 const marca = (pasta) => path.join(raiz, pasta, 'node_modules', '.balcao-lock')
 const hashDoLock = (pasta) => createHash('sha256').update(fs.readFileSync(path.join(raiz, pasta, 'package-lock.json'))).digest('hex')
 
+export const semNodeModules = (pasta) => !fs.existsSync(path.join(raiz, pasta, 'node_modules'))
+
 export function precisaInstalar(pasta) {
   try {
     return fs.readFileSync(marca(pasta), 'utf8') !== hashDoLock(pasta)

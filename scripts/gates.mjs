@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { enderecoFixo } from '../gates/regras-eslint.mjs'
 import { raiz, rodar } from './copia.mjs'
-import { PASTAS_NPM, precisaInstalar } from './dependencias.mjs'
+import { PASTAS_NPM, precisaInstalar, semNodeModules } from './dependencias.mjs'
 
 const CODIGO = /\.(?:[cm]?[jt]s|[jt]sx)$/
 const LIMITE = 3 * 60_000
@@ -210,8 +210,10 @@ function exigirViolacao(codigo, violacoes, saida) {
 
 const TODAS = [...new Set(VERIFICACOES.flatMap((v) => v.ids))].sort((a, b) => a[0].localeCompare(b[0]) || a.slice(1) - b.slice(1))
 
+const nomeDaPasta = (p) => (p === '.' ? 'raiz' : p)
+
 function conferirAmbiente() {
-  const faltas = PASTAS_NPM.filter(precisaInstalar).map((p) => `node_modules de ${p === '.' ? 'raiz' : p} ausente ou diferente do lockfile`)
+  const faltas = PASTAS_NPM.filter(semNodeModules).map((p) => `node_modules de ${nomeDaPasta(p)} ausente`)
   // Este arquivo só existe depois do prisma generate.
   if (!fs.existsSync(path.join(raiz, 'api/node_modules/.prisma/client/schema.prisma'))) faltas.push('client do Prisma não gerado')
   return faltas
@@ -227,6 +229,11 @@ const faltas = conferirAmbiente()
 if (faltas.length > 0) {
   console.error(`Os gates não rodaram: ${faltas.join('; ')}.\nRode "npm run subir" na raiz e tente de novo.`)
   process.exit(2)
+}
+// Só avisa: dependência recém-instalada muda o lockfile, e é justamente ela que a G10 precisa listar.
+const desatualizadas = PASTAS_NPM.filter(precisaInstalar).map(nomeDaPasta)
+if (desatualizadas.length > 0) {
+  console.log(`AVISO: node_modules diferente do lockfile em ${desatualizadas.join(', ')}. Os gates rodam assim mesmo; "npm run subir" reinstala.`)
 }
 
 const regras = new Set(pedidas.length > 0 ? pedidas : TODAS)
