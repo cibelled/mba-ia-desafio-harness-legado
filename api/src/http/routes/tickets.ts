@@ -2,8 +2,9 @@ import { Router } from 'express'
 import multer from 'multer'
 import OpenAI from 'openai'
 import { ai } from '../../config/ai'
-import { asyncHandler, HttpError } from '../errors'
-import { requireAuth } from '../middlewares/auth'
+import { DomainError } from '../../domain/errors'
+import { asyncHandler } from '../errors'
+import { currentUser, requireAuth } from '../middlewares/auth'
 import { TicketService } from '../../services/ticket-service'
 import { ticketRepository } from '../../repositories/ticket-repository'
 import { replyRepository } from '../../repositories/reply-repository'
@@ -48,7 +49,7 @@ router.use(requireAuth)
 router.get(
   '/',
   asyncHandler(async (req, res) => {
-    const result = await ticketService.list(req.user, req.query)
+    const result = await ticketService.list(currentUser(req), req.query)
     res.json({ ...result, items: result.items.map(toTicketJson) })
   }),
 )
@@ -56,7 +57,7 @@ router.get(
 router.post(
   '/',
   asyncHandler(async (req, res) => {
-    const ticket = await ticketService.create(req.user, req.body)
+    const ticket = await ticketService.create(currentUser(req), req.body)
     res.status(201).json(toTicketJson(ticket))
   }),
 )
@@ -64,7 +65,7 @@ router.post(
 router.get(
   '/:id',
   asyncHandler(async (req, res) => {
-    const ticket = await ticketService.getDetails(req.user, req.params.id)
+    const ticket = await ticketService.getDetails(currentUser(req), req.params.id)
     res.json({
       ...toTicketJson(ticket),
       replies: ticket.replies.map(toReplyJson),
@@ -76,7 +77,7 @@ router.get(
 router.post(
   '/:id/assign',
   asyncHandler(async (req, res) => {
-    const ticket = await ticketService.assign(req.user, req.params.id)
+    const ticket = await ticketService.assign(currentUser(req), req.params.id)
     res.json(toTicketJson(ticket))
   }),
 )
@@ -84,7 +85,7 @@ router.post(
 router.post(
   '/:id/resolve',
   asyncHandler(async (req, res) => {
-    const ticket = await ticketService.resolve(req.user, req.params.id)
+    const ticket = await ticketService.resolve(currentUser(req), req.params.id)
     res.json(toTicketJson(ticket))
   }),
 )
@@ -92,7 +93,7 @@ router.post(
 router.post(
   '/:id/replies',
   asyncHandler(async (req, res) => {
-    const reply = await ticketService.addReply(req.user, req.params.id, req.body)
+    const reply = await ticketService.addReply(currentUser(req), req.params.id, req.body)
     res.status(201).json(toReplyJson(reply))
   }),
 )
@@ -109,10 +110,10 @@ router.post(
 router.post(
   '/:id/suggest-reply',
   asyncHandler(async (req, res) => {
-    if (req.user.role === 'customer') {
-      throw new HttpError(403, 'forbidden', 'Só atendentes e admins podem pedir sugestão')
+    if (currentUser(req).role === 'customer') {
+      throw new DomainError('forbidden', 'Só atendentes e admins podem pedir sugestão')
     }
-    const ticket = await ticketService.getById(req.user, req.params.id)
+    const ticket = await ticketService.getById(currentUser(req), req.params.id)
     const customer = await userRepository.findById(ticket.customerId)
     const customerName = customer ? customer.name : 'cliente'
 

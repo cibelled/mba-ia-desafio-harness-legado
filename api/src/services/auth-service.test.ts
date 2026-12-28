@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { AuthService, EmailTakenError, InvalidCredentialsError } from './auth-service'
+import { DomainError } from '../domain/errors'
+import { AuthService } from './auth-service'
 import { NewUser, UserRepository } from '../repositories/user-repository'
 
 class FakeUserRepository implements UserRepository {
@@ -20,6 +21,8 @@ class FakeUserRepository implements UserRepository {
   }
 }
 
+const isDomainError = (code: DomainError['code']) => (err: unknown) => err instanceof DomainError && err.code === code
+
 describe('AuthService', () => {
   it('cadastra cliente sem expor o hash', async () => {
     const service = new AuthService(new FakeUserRepository())
@@ -30,9 +33,7 @@ describe('AuthService', () => {
   it('recusa e-mail repetido', async () => {
     const service = new AuthService(new FakeUserRepository())
     await service.register({ name: 'Maria', email: 'maria@x.com', password: '12345678' })
-    await expect(service.register({ name: 'Outra', email: 'maria@x.com', password: '12345678' })).rejects.toBeInstanceOf(
-      EmailTakenError,
-    )
+    await expect(service.register({ name: 'Outra', email: 'maria@x.com', password: '12345678' })).rejects.toSatisfy(isDomainError('email_taken'))
   })
 
   it('faz login com a senha certa e recusa a errada', async () => {
@@ -40,8 +41,6 @@ describe('AuthService', () => {
     await service.register({ name: 'Maria', email: 'maria@x.com', password: '12345678' })
     const user = await service.login({ email: 'maria@x.com', password: '12345678' })
     expect(user.email).toBe('maria@x.com')
-    await expect(service.login({ email: 'maria@x.com', password: 'errada123' })).rejects.toBeInstanceOf(
-      InvalidCredentialsError,
-    )
+    await expect(service.login({ email: 'maria@x.com', password: 'errada123' })).rejects.toSatisfy(isDomainError('invalid_credentials'))
   })
 })
