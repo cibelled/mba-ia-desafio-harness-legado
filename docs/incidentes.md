@@ -35,5 +35,5 @@ Erros reais de agentes neste repositório. Cada entrada diz o que aconteceu, o q
 ## 6. Relatório do Vitest solto dentro do repositório
 
 - **O que aconteceu**: ao comparar os nomes dos testes antes e depois da refatoração, o agente supôs que `--reporter=json` imprimia na saída padrão. O Vitest 5 instalado grava em `api/.vitest/json/output.json`: o script de comparação quebrou e a pasta ficou sem rastreio na árvore, onde um `git add -A` a levaria para o commit e o `kit-gates/` se recusaria a rodar. Foi vista no `git status` e apagada antes de qualquer commit.
-- **Mudança no harness**: `.vitest/` entrou no `.gitignore`.
-- **Commit**: `73a4960`
+- **Mudança no harness**: o hook `.githooks/pre-commit` lista, a cada commit, o que está na pasta e não está rastreado, e uma sobra dessas aparece antes de ser levada junto. O `.gitignore` (`73a4960`) só esconde esta pasta; o aviso vale para qualquer outra.
+- **Commit**: `c455362`
