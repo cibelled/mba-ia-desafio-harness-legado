@@ -25,3 +25,9 @@ Erros reais de agentes neste repositório. Cada entrada diz o que aconteceu, o q
 - **O que aconteceu**: o agente escreveu a G3 supondo que o relatório JSON do Vitest traz `success: false` quando há erro não capturado. Traz `success: true`, e a violação saía com `api/src` no lugar do arquivo. A primeira correção (`8a4ce41`) foi para o commit sem funcionar: o teste já mostrava a falha e o agente não leu a saída antes de seguir. O texto do Vitest vem colorido no ambiente limpo dos gates, e a busca pelo nome do arquivo não casava.
 - **Mudança no harness**: as ferramentas rodam com `NO_COLOR=1`, e a violação `gates/violacoes/G03-erro-nao-capturado` faz o `npm run gates:testar` falhar se a G3 deixar de citar o arquivo.
 - **Commit**: `ac1e40e`
+
+## 5. Duas correções foram para o commit sem funcionar
+
+- **O que aconteceu**: o agente encadeou teste e commit no mesmo comando duas vezes. Em `8a4ce41` (incidente 4) e em `59ed810`, que dizia mostrar a causa quando o ESLint não carrega a configuração, o teste mostrava que nada tinha mudado, e o commit entrou assim mesmo. A mensagem só foi corrigida de fato em `93aa672`.
+- **Mudança no harness**: regra no `AGENTS.md`: ler a saída do teste antes do commit, sem encadear os dois.
+- **Commit**: `f322afa`
