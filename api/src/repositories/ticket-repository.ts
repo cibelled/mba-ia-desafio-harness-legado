@@ -17,7 +17,12 @@ export interface TicketRepository {
   update(id: string, data: TicketUpdate): Promise<Ticket>
 }
 
-export class PrismaTicketRepository implements TicketRepository {
+export interface TriageRepository {
+  listPendingTriage(limit: number): Promise<Ticket[]>
+  update(id: string, data: TicketUpdate): Promise<Ticket>
+}
+
+export class PrismaTicketRepository implements TicketRepository, TriageRepository {
   create(data: { title: string; description: string; customerId: string }) {
     return prisma.ticket.create({ data })
   }
@@ -53,6 +58,14 @@ export class PrismaTicketRepository implements TicketRepository {
       prisma.ticket.count({ where }),
     ])
     return { items, total }
+  }
+
+  listPendingTriage(limit: number) {
+    return prisma.ticket.findMany({
+      where: { triageStatus: 'pending' },
+      orderBy: { createdAt: 'asc' },
+      take: limit,
+    })
   }
 
   update(id: string, data: TicketUpdate) {
