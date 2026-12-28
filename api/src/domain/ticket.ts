@@ -1,16 +1,14 @@
 export type Role = 'customer' | 'agent' | 'admin'
 
-export type TicketStatus = 'open' | 'in_progress' | 'resolved'
+export const TICKET_STATUSES = ['open', 'in_progress', 'resolved'] as const
+export const TICKET_CATEGORIES = ['billing', 'technical', 'account', 'other'] as const
+export const TICKET_PRIORITIES = ['low', 'medium', 'high', 'urgent'] as const
 
-export type TicketCategory = 'billing' | 'technical' | 'account' | 'other'
-
-export type TicketPriority = 'low' | 'medium' | 'high' | 'urgent'
+export type TicketStatus = (typeof TICKET_STATUSES)[number]
+export type TicketCategory = (typeof TICKET_CATEGORIES)[number]
+export type TicketPriority = (typeof TICKET_PRIORITIES)[number]
 
 export type TriageStatus = 'pending' | 'done' | 'failed'
-
-export const TICKET_STATUSES: TicketStatus[] = ['open', 'in_progress', 'resolved']
-export const TICKET_CATEGORIES: TicketCategory[] = ['billing', 'technical', 'account', 'other']
-export const TICKET_PRIORITIES: TicketPriority[] = ['low', 'medium', 'high', 'urgent']
 
 export interface Ticket {
   id: string

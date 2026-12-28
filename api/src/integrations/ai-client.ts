@@ -1,11 +1,14 @@
 import OpenAI from 'openai'
+import { z } from 'zod'
 import { ai } from '../config/ai'
-import { TICKET_CATEGORIES, TICKET_PRIORITIES, TicketCategory, TicketPriority } from '../domain/ticket'
+import { TICKET_CATEGORIES, TICKET_PRIORITIES, type TicketCategory, type TicketPriority } from '../domain/ticket'
 
-export type Classification = {
-  category: TicketCategory
-  priority: TicketPriority
-}
+const classificationSchema = z.object({
+  category: z.enum(TICKET_CATEGORIES),
+  priority: z.enum(TICKET_PRIORITIES),
+})
+
+export type Classification = z.infer<typeof classificationSchema>
 
 type TicketInput = {
   title: string
@@ -66,11 +69,11 @@ async function classifyWithOpenAI(ticket: TicketInput): Promise<Classification> 
       { role: 'user', content: `Título: ${ticket.title}\n\nDescrição: ${ticket.description}` },
     ],
   })
-  const data = JSON.parse(completion.choices[0].message.content || '{}')
-  if (!TICKET_CATEGORIES.includes(data.category) || !TICKET_PRIORITIES.includes(data.priority)) {
+  const parsed = classificationSchema.safeParse(JSON.parse(completion.choices[0].message.content || '{}'))
+  if (!parsed.success) {
     throw new Error('resposta da IA fora do formato')
   }
-  return { category: data.category, priority: data.priority }
+  return parsed.data
 }
 
 export async function classifyTicket(ticket: TicketInput): Promise<Classification> {
