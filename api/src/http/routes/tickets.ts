@@ -3,6 +3,7 @@ import multer from 'multer'
 import OpenAI from 'openai'
 import { ai } from '../../config/ai'
 import { DomainError } from '../../domain/errors'
+import type { Reply, Ticket } from '../../domain/ticket'
 import { asyncHandler } from '../errors'
 import { currentUser, requireAuth } from '../middlewares/auth'
 import { TicketService } from '../../services/ticket-service'
@@ -17,7 +18,7 @@ const ticketService = new TicketService(ticketRepository, replyRepository)
 const attachmentService = new AttachmentService(attachmentRepository, ticketService)
 const upload = multer({ storage: multer.memoryStorage() })
 
-export function toTicketJson(t: any) {
+function toTicketJson(t: Ticket) {
   return {
     id: t.id,
     title: t.title,
@@ -33,7 +34,7 @@ export function toTicketJson(t: any) {
   }
 }
 
-function toReplyJson(r: any) {
+function toReplyJson(r: Reply) {
   return {
     id: r.id,
     ticketId: r.ticketId,

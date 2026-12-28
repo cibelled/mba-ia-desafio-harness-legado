@@ -1,11 +1,12 @@
-import { User } from '@prisma/client'
+import type { Role } from '../domain/ticket'
+import type { User } from '../domain/user'
 import { prisma } from './prisma'
 
 export type NewUser = {
   name: string
   email: string
   passwordHash: string
-  role?: 'customer' | 'agent' | 'admin'
+  role?: Role
 }
 
 export interface UserRepository {

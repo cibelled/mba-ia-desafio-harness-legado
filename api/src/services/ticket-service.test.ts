@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { TicketService } from './ticket-service'
 import { DomainError } from '../domain/errors'
-import { CurrentUser, Ticket, formatTicketRef } from '../domain/ticket'
-import { TicketFilter, TicketRepository, TicketUpdate } from '../repositories/ticket-repository'
-import { ReplyRepository } from '../repositories/reply-repository'
+import { type CurrentUser, type Reply, type Ticket, formatTicketRef } from '../domain/ticket'
+import type { TicketFilter, TicketRepository, TicketUpdate } from '../repositories/ticket-repository'
+import type { ReplyRepository } from '../repositories/reply-repository'
 
 class FakeTicketRepository implements TicketRepository {
   items: Ticket[] = []
@@ -54,10 +54,10 @@ class FakeTicketRepository implements TicketRepository {
 }
 
 class FakeReplyRepository implements ReplyRepository {
-  items: any[] = []
+  items: Reply[] = []
 
   async create(data: { ticketId: string; authorId: string; body: string }) {
-    const reply = { id: `reply-${this.items.length + 1}`, ...data, createdAt: new Date() }
+    const reply = { id: `reply-${this.items.length + 1}`, ...data, createdAt: new Date(), author: { id: data.authorId, name: 'Autor', role: 'agent' as const } }
     this.items.push(reply)
     return reply
   }

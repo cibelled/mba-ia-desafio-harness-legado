@@ -1,9 +1,10 @@
 import { z } from 'zod'
 import { DomainError } from '../domain/errors'
-import { CurrentUser, Ticket, TICKET_STATUSES, TicketStatus } from '../domain/ticket'
-import { TicketRepository } from '../repositories/ticket-repository'
-import { ReplyRepository } from '../repositories/reply-repository'
+import { type CurrentUser, type Ticket, TICKET_STATUSES, type TicketStatus } from '../domain/ticket'
+import type { TicketRepository } from '../repositories/ticket-repository'
+import type { ReplyRepository } from '../repositories/reply-repository'
 import { notifyAssignee } from './notification-service'
+import { parseInput } from './validation'
 
 export const PAGE_SIZE = 20
 
@@ -41,11 +42,8 @@ export class TicketService {
     if (user.role !== 'customer') {
       throw new DomainError('forbidden', 'Só clientes podem abrir chamados')
     }
-    const parsed = createTicketSchema.safeParse(input)
-    if (!parsed.success) {
-      throw new DomainError('validation_error', parsed.error.issues[0].message)
-    }
-    return this.tickets.create({ ...parsed.data, customerId: user.id })
+    const data = parseInput(createTicketSchema, input)
+    return this.tickets.create({ ...data, customerId: user.id })
   }
 
   // A query vem crua da URL: status e page podem ser texto, lista ou objeto.
@@ -73,7 +71,9 @@ export class TicketService {
 
   async getDetails(user: CurrentUser, id: string) {
     await this.getById(user, id)
-    return this.tickets.findByIdWithDetails(id)
+    const details = await this.tickets.findByIdWithDetails(id)
+    if (!details) throw new Error(`chamado ${id} sumiu entre duas leituras`)
+    return details
   }
 
   async assign(user: CurrentUser, id: string) {
@@ -105,11 +105,8 @@ export class TicketService {
 
   async addReply(user: CurrentUser, id: string, input: unknown) {
     const ticket = await this.getById(user, id)
-    const parsed = replySchema.safeParse(input)
-    if (!parsed.success) {
-      throw new DomainError('validation_error', parsed.error.issues[0].message)
-    }
-    const reply = await this.replies.create({ ticketId: id, authorId: user.id, body: parsed.data.body })
+    const { body } = parseInput(replySchema, input)
+    const reply = await this.replies.create({ ticketId: id, authorId: user.id, body })
     if (user.role === 'customer' && ticket.status === 'resolved') {
       await this.tickets.update(id, { status: 'open' })
     }
