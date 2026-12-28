@@ -11,7 +11,7 @@ const LIMITE = 3 * 60_000
 
 const relativo = (arquivo) => path.relative(raiz, path.resolve(raiz, arquivo)).split(path.sep).join('/')
 const umaLinha = (texto) => String(texto ?? '').replace(/\x1b\[[0-9;]*m/g, '').trim().split('\n')[0].trim()
-const primeiroErro = (texto) => umaLinha(texto.split('\n').find((linha) => /error|erro|cannot|invalid/i.test(linha)) ?? texto) || 'sem saída'
+const primeiroErro = (texto) => umaLinha(texto.split('\n').find((linha) => /error|erro|cannot|could not|invalid/i.test(linha)) ?? texto) || 'sem saída'
 // Sem cor: o texto das ferramentas é interpretado, e o Vitest colore mesmo fora de um terminal.
 const ferramenta = (caminho, args, opcoes) =>
   rodar(process.execPath, [path.join(raiz, caminho), ...args], { timeout: LIMITE, env: { NO_COLOR: '1' }, ...opcoes })
